@@ -241,6 +241,29 @@
       color: #111827;
     }
 
+    .black-friday-row {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border: 1px solid #d6dee8;
+      border-radius: 8px;
+      background: #f8fafc;
+    }
+
+    .black-friday-btn {
+      background: #111c2c;
+      color: #fff;
+    }
+
+    .black-friday-btn.active {
+      background: #ff6817;
+      box-shadow: 0 5px 14px rgba(255, 104, 23, .2);
+    }
+
+    .black-friday-row .hint {
+      display: inline;
+      margin: 0 0 0 10px;
+    }
+
     .status {
       min-height: 18px;
       margin-top: 10px;
@@ -1941,6 +1964,11 @@
           </div>
         </div>
 
+        <div class="black-friday-row">
+          <button id="blackFridayBtn" class="black-friday-btn" type="button" aria-pressed="false">블프 할인 적용</button>
+          <span class="hint">1200·1300 TPU+PU 장당 10,000원 할인 · 리퍼 제품 제외</span>
+        </div>
+
         <div class="option-row">
           <label class="check-label" for="optRoom">
             <input id="optRoom" type="checkbox" />
@@ -2064,17 +2092,20 @@
   <script src="./html2canvas.min.js"></script>
   <script>
     const PRODUCTS = [
-      { title: "[우노-101] TPU+PU", basis: "1300기준", code: "[우노-101]", material: "TPU+PU", size: "1300x1300x24T", qtyKey: "qty600", unitPrice: 139000 },
-      { title: "[우노-101] TPU+PU", basis: "1200기준", code: "[우노-101]", material: "TPU+PU", size: "1200x1200x24T", qtyKey: "qty1200", unitPrice: 115000 },
-      { title: "[우노-101] PU 리퍼", basis: "1200기준", code: "[우노-101]", material: "PU 리퍼", size: "1200x1200x24T", qtyKey: "qty1200", unitPrice: 99000 },
-      { title: "[우노-201~3] TPU 리퍼", basis: "1200기준", code: "[우노-201~3]", material: "TPU 리퍼", size: "1200x1200x24T", qtyKey: "qty1200", unitPrice: 89000 },
+      { title: "[우노-101] TPU+PU", basis: "1300기준", code: "[우노-101]", material: "TPU+PU", size: "1300x1300x24T", qtyKey: "qty600", unitPrice: 139000, blackFridayEligible: true },
+      { title: "[우노-101] TPU+PU", basis: "1200기준", code: "[우노-101]", material: "TPU+PU", size: "1200x1200x24T", qtyKey: "qty1200", unitPrice: 115000, blackFridayEligible: true },
+      { title: "[우노-101] PU 리퍼", basis: "1200기준", code: "[우노-101]", material: "PU 리퍼", size: "1200x1200x24T", qtyKey: "qty1200", unitPrice: 99000, blackFridayEligible: false },
+      { title: "[우노-201~3] TPU 리퍼", basis: "1200기준", code: "[우노-201~3]", material: "TPU 리퍼", size: "1200x1200x24T", qtyKey: "qty1200", unitPrice: 89000, blackFridayEligible: false },
     ];
+
+    const BLACK_FRIDAY_DISCOUNT = 10000;
 
     const ROOM_PRODUCTS = [
       { title: "600 사이즈", size: "방 시공 전용 600 사이즈", unitPrice: 26000, childRoomPrice: 15000 },
     ];
 
     let uploadedImageUrl = "";
+    let blackFridayEnabled = false;
 
     const $ = (id) => document.getElementById(id);
 
@@ -2147,6 +2178,7 @@
         areas: getAreas(),
         qty1200: safeNum($("qty1200").value),
         qty600: safeNum($("qty600").value),
+        blackFriday: blackFridayEnabled,
         rooms: getRooms(),
       };
     }
@@ -2155,8 +2187,14 @@
       return safeNum(data[product.qtyKey]);
     }
 
+    function productUnitPrice(product, data) {
+      return data.blackFriday && product.blackFridayEligible
+        ? Math.max(0, product.unitPrice - BLACK_FRIDAY_DISCOUNT)
+        : product.unitPrice;
+    }
+
     function productBaseTotal(product, data) {
-      return qtyFor(product, data) * product.unitPrice;
+      return qtyFor(product, data) * productUnitPrice(product, data);
     }
 
     function productDiscount(product, data) {
@@ -2299,7 +2337,7 @@
       `;
 
       $("estimateRows").innerHTML = [
-        row("장당금액", products.map((product) => formatPriceValue(product.unitPrice))),
+        row("장당금액", products.map((product) => formatPriceValue(productUnitPrice(product, data)))),
         row("예상장수", products.map((product) => formatQty(qtyFor(product, data)))),
         row("상품금액", products.map((product) => formatPriceValue(productBaseTotal(product, data)))),
         row("합계", products.map((product) => formatPriceValue(productFinalTotal(product, data))), "total-row"),
@@ -2328,10 +2366,13 @@
       const qty = qtyFor(product, data);
       const total = productBaseTotal(product, data);
       const space = [data.pyeongLine, data.areas].filter(Boolean).join(" ");
+      const blackFridayLine = data.blackFriday && product.blackFridayEligible
+        ? `\n✔️블프 적용 단가: ${formatPriceValue(productUnitPrice(product, data))}`
+        : "";
       return `•${product.basis}
 ${product.title}
 ✔️${space || "시공 공간 확인 필요"}
-✔️매트사이즈: ${product.size}
+✔️매트사이즈: ${product.size}${blackFridayLine}
 ✔️예상장수: ${formatQty(qty)}
 ✔️총금액: ${formatPriceValue(total)}`;
     }
@@ -2349,7 +2390,10 @@ ${product.title}
           }).join("\n\n")).join("\n\n")}`
         : "";
 
-      const benefitGuide = `📌시공비, 출장비 X
+      const blackFridayGuide = data.blackFriday
+        ? "📌블랙프라이데이: 1200·1300 TPU+PU 장당 10,000원 할인 (리퍼 제품 제외)\n"
+        : "";
+      const benefitGuide = `${blackFridayGuide}📌시공비, 출장비 X
 📌공동구매특가 3집 이상 1가구당 10만원 할인!
 📌현금가 특가이며
 현금영수증/세금계산서/카드/부가세 5% 별도`;
@@ -2775,6 +2819,8 @@ ${benefitGuide}
       $("areasCustom").value = "";
       $("qty1200").value = "";
       $("qty600").value = "";
+      blackFridayEnabled = false;
+      updateBlackFridayButton();
       $("optRoom").checked = false;
       $("roomList").innerHTML = "";
       $("planImage").value = "";
@@ -2787,6 +2833,13 @@ ${benefitGuide}
     }
 
     initDate();
+    function updateBlackFridayButton() {
+      const button = $("blackFridayBtn");
+      button.classList.toggle("active", blackFridayEnabled);
+      button.setAttribute("aria-pressed", String(blackFridayEnabled));
+      button.textContent = blackFridayEnabled ? "블프 할인 적용 중" : "블프 할인 적용";
+    }
+
     document.querySelectorAll("input, select, textarea").forEach((input) => {
       if (input.id !== "output" && input.id !== "planImage") {
         input.addEventListener("input", renderAll);
@@ -2804,6 +2857,12 @@ ${benefitGuide}
     $("btnAddRoom").addEventListener("click", () => {
       addRoom();
       renderAll();
+    });
+    $("blackFridayBtn").addEventListener("click", () => {
+      blackFridayEnabled = !blackFridayEnabled;
+      updateBlackFridayButton();
+      renderAll();
+      setStatus(blackFridayEnabled ? "블프 할인을 적용했습니다." : "블프 할인을 해제했습니다.");
     });
     $("generateBtn").addEventListener("click", () => {
       renderAll();
@@ -2824,6 +2883,7 @@ ${benefitGuide}
     $("mobilePreviewBtn").addEventListener("click", toggleMobilePreview);
     window.addEventListener("resize", updateMobilePreviewScale);
     $("resetBtn").addEventListener("click", resetAll);
+    updateBlackFridayButton();
     renderAll();
   </script>
 </body>
