@@ -2095,7 +2095,6 @@
       { title: "[우노-101] TPU+PU", basis: "1300기준", code: "[우노-101]", material: "TPU+PU", size: "1300x1300x24T", qtyKey: "qty600", unitPrice: 139000, blackFridayEligible: true },
       { title: "[우노-101] TPU+PU", basis: "1200기준", code: "[우노-101]", material: "TPU+PU", size: "1200x1200x24T", qtyKey: "qty1200", unitPrice: 115000, blackFridayEligible: true },
       { title: "[우노-101] PU 리퍼", basis: "1200기준", code: "[우노-101]", material: "PU 리퍼", size: "1200x1200x24T", qtyKey: "qty1200", unitPrice: 99000, blackFridayEligible: false },
-      { title: "[우노-201~3] TPU 리퍼", basis: "1200기준", code: "[우노-201~3]", material: "TPU 리퍼", size: "1200x1200x24T", qtyKey: "qty1200", unitPrice: 89000, blackFridayEligible: false },
     ];
 
     const BLACK_FRIDAY_DISCOUNT = 10000;
@@ -2238,7 +2237,7 @@
             <td>
               <strong>${formatPriceValue(roomProductTotal(room, product), "금액 별도 안내")}</strong>
               <span>${formatPriceValue(roomUnitPrice(room, product), "단가 별도 안내")} × ${formatQty(room.qty)}</span>
-              ${room.childDiscount ? "<span>TPU+PU 아이방 50% 할인 적용 · TPU 리퍼브 제외</span>" : ""}
+              ${room.childDiscount ? "<span>TPU+PU 아이방 50% 할인 적용 · 리퍼 제품 제외</span>" : ""}
             </td>
           `).join("")}
         </tr>
@@ -2384,7 +2383,7 @@ ${product.title}
             const total = roomProductTotal(room, product);
             return `[ ${room.name} - ${product.title} ]
 ▫ 사이즈 : ${product.size}
-▫ 장당 금액 : ${formatPriceValue(roomUnitPrice(room, product), "단가 별도 안내")}${room.childDiscount ? "\n▫ 적용 혜택 : TPU+PU 아이방 50% 할인 (TPU 리퍼브 제외)" : ""}
+▫ 장당 금액 : ${formatPriceValue(roomUnitPrice(room, product), "단가 별도 안내")}${room.childDiscount ? "\n▫ 적용 혜택 : TPU+PU 아이방 50% 할인 (리퍼 제품 제외)" : ""}
 ▫ 예상 수량 : ${formatQty(room.qty)}
 ▫ 총 금액 : ${formatPriceValue(total, "금액 별도 안내")}`;
           }).join("\n\n")).join("\n\n")}`
@@ -2417,7 +2416,7 @@ ${productBlocks}${roomBlocks}
 ━━━━━━━━━━
 
 ■안내
-• TPU+PU·PU 리퍼는 우노-101 / TPU 리퍼는 우노-201~3 색상별 구분
+• TPU+PU·PU 리퍼는 우노-101
 • 화이트계열 아이보리색상
 • TPU+PU 결합상품으로 필름 2배 스크래치 및 복원력 향상
 • 황변억제+논슬립+방오쉴드
