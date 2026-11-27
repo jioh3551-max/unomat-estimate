@@ -112,6 +112,14 @@
       padding: 9px 10px;
     }
 
+    .preview-input {
+      border-style: dashed;
+      background: #f3f6f9;
+      color: #7d8998;
+      font-weight: 700;
+      cursor: default;
+    }
+
     .plan-scale-control {
       margin-top: 10px;
       padding: 10px 12px;
@@ -1902,7 +1910,7 @@
 
       <section class="edit-section">
         <h2>고객 정보</h2>
-        <div class="grid quantity-grid">
+        <div class="grid">
           <div class="field">
             <label for="customerName">고객명</label>
             <input id="customerName" value="" />
@@ -1955,7 +1963,7 @@
 
       <section class="edit-section">
         <h2>장수 입력</h2>
-        <div class="grid">
+        <div class="grid quantity-grid">
           <div class="field">
             <label for="qty600">1300 장수</label>
             <input id="qty600" type="number" min="0" step="1" value="" />
@@ -1968,8 +1976,8 @@
           </div>
           <div class="field">
             <label for="qtyMini600">600 장수</label>
-            <input id="qtyMini600" type="number" min="0" step="1" value="" />
-            <p class="hint">600×600 매트 장수를 입력합니다.</p>
+            <input id="qtyMini600" class="preview-input" type="number" min="0" step="1" value="" readonly aria-describedby="hintMini600" />
+            <p id="hintMini600" class="hint">1200 장수 × 4로 자동 계산됩니다.</p>
           </div>
         </div>
 
@@ -2191,6 +2199,11 @@
         blackFriday: blackFridayEnabled,
         rooms: getRooms(),
       };
+    }
+
+    function update600QtyPreview() {
+      const qty1200 = safeNum($("qty1200").value);
+      $("qtyMini600").value = qty1200 > 0 ? String(qty1200 * 4) : "";
     }
 
     function qtyFor(product, data) {
@@ -2441,6 +2454,7 @@ ${benefitGuide}
     }
 
     function renderAll() {
+      update600QtyPreview();
       const data = collectInput();
       renderQuote(data);
       $("output").value = buildKakaoText(data);
