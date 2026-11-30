@@ -183,10 +183,6 @@
       padding: 9px 10px;
     }
 
-    .room-pricing-field {
-      grid-column: 1 / -1;
-    }
-
     .option-row {
       display: flex;
       align-items: center;
@@ -2117,7 +2113,7 @@
     const BLACK_FRIDAY_DISCOUNT = 10000;
 
     const ROOM_PRODUCTS = [
-      { title: "[우노-201] TPU+PU", size: "600x600x24T · 방 시공 전용", unitPrice: 25000, childRoomPrice: 15000 },
+      { title: "[우노-201] TPU+PU", size: "600x600x24T · 방 시공 전용", unitPrice: 25000 },
     ];
 
     let uploadedImageUrl = "";
@@ -2232,7 +2228,7 @@
     }
 
     function roomUnitPrice(room, product) {
-      return room.childDiscount ? product.childRoomPrice : product.unitPrice;
+      return product.unitPrice;
     }
 
     function roomProductTotal(room, product) {
@@ -2260,7 +2256,6 @@
             <td>
               <strong>${formatPriceValue(roomProductTotal(room, product), "금액 별도 안내")}</strong>
               <span>${formatPriceValue(roomUnitPrice(room, product), "단가 별도 안내")} × ${formatQty(room.qty)}</span>
-              ${room.childDiscount ? "<span>TPU+PU 아이방 50% 할인 적용</span>" : ""}
             </td>
           `).join("")}
         </tr>
@@ -2281,10 +2276,9 @@
     function getRooms() {
       if (!$("optRoom").checked) return [];
       return Array.from(document.querySelectorAll(".room-item")).map((item, index) => {
-        const childDiscount = item.querySelector(".room-pricing").value === "child";
-        const name = item.querySelector(".room-name").value.trim() || (childDiscount ? "아이방" : `방 ${index + 1}`);
+        const name = item.querySelector(".room-name").value.trim() || `방 ${index + 1}`;
         const qty = safeNum(item.querySelector(".room-qty").value);
-        return { name, qty, childDiscount };
+        return { name, qty };
       }).filter((room) => room.qty > 0);
     }
 
@@ -2307,17 +2301,8 @@
           <input class="room-qty" type="number" min="0" step="1" value="${escapeHtml(qty)}" />
         </div>
         <button class="secondary room-delete" type="button">삭제</button>
-        <div class="room-pricing-field">
-          <label>적용 단가
-            <select class="room-pricing">
-              <option value="regular">일반 방 · 장당 ${formatPriceValue(ROOM_PRODUCTS[0].unitPrice)}</option>
-              <option value="child">TPU+PU 아이방 50% 할인 · 장당 ${formatPriceValue(ROOM_PRODUCTS[0].childRoomPrice)}</option>
-            </select>
-          </label>
-        </div>
       `;
       item.querySelectorAll("input").forEach((input) => input.addEventListener("input", renderAll));
-      item.querySelector(".room-pricing").addEventListener("change", renderAll);
       item.querySelector(".room-delete").addEventListener("click", () => {
         item.remove();
         updateRoomState();
@@ -2406,7 +2391,7 @@ ${product.title}
             const total = roomProductTotal(room, product);
             return `[ ${room.name} - ${product.title} ]
 ▫ 사이즈 : ${product.size}
-▫ 장당 금액 : ${formatPriceValue(roomUnitPrice(room, product), "단가 별도 안내")}${room.childDiscount ? "\n▫ 적용 혜택 : TPU+PU 아이방 50% 할인" : ""}
+▫ 장당 금액 : ${formatPriceValue(roomUnitPrice(room, product), "단가 별도 안내")}
 ▫ 예상 수량 : ${formatQty(room.qty)}
 ▫ 총 금액 : ${formatPriceValue(total, "금액 별도 안내")}`;
           }).join("\n\n")).join("\n\n")}`
