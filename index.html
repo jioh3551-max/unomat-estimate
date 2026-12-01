@@ -2111,6 +2111,7 @@
     ];
 
     const BLACK_FRIDAY_DISCOUNT = 10000;
+    const LIVING_ROOM_ONLY_FEE = 100000;
 
     const ROOM_PRODUCTS = [
       { title: "[우노-201] TPU+PU", size: "600x600x24T · 방 시공 전용", unitPrice: 25000 },
@@ -2219,8 +2220,17 @@
       return 0;
     }
 
+    function isLivingRoomOnly(data) {
+      const area = String(data.areas || "").replace(/[\s,]+/g, "");
+      return (area === "거실" || area === "거실만") && (data.rooms || []).length === 0;
+    }
+
+    function productServiceFee(product, data) {
+      return isLivingRoomOnly(data) && qtyFor(product, data) > 0 ? LIVING_ROOM_ONLY_FEE : 0;
+    }
+
     function productFinalTotal(product, data) {
-      return productBaseTotal(product, data) - productDiscount(product, data);
+      return productBaseTotal(product, data) - productDiscount(product, data) + productServiceFee(product, data);
     }
 
     function getRoomProducts() {
@@ -2358,7 +2368,7 @@
           <p>예상 수량은 다수의 시공 데이터와 온라인 도면을 기준으로 산출되며, <strong>실제 현장 구조에 따라 차이가 발생할 수 있습니다.</strong></p>
           <p>최종 결제 금액은 <strong>시공 완료 후 실제 사용된 수량을 기준으로 확정</strong>됩니다.</p>
           <p>상담부터 현장 실측 및 시공까지 <strong>우노매트에서 직접 진행</strong>합니다.</p>
-          <p>안내 금액에는 <strong>기본 시공비와 출장비가 포함</strong>되어 있습니다.</p>
+          <p>안내 금액에는 <strong>기본 시공비와 출장비가 포함</strong>되어 있습니다. 단, <strong>거실만 시공 시 출장시공비 10만원이 추가</strong>됩니다.</p>
         </div>
         <div class="notice-group">
           <h3 class="notice-heading">결제 및 추가 비용</h3>
@@ -2371,16 +2381,19 @@
 
     function productBlock(product, data) {
       const qty = qtyFor(product, data);
-      const total = productBaseTotal(product, data);
+      const total = productFinalTotal(product, data);
       const space = [data.pyeongLine, data.areas].filter(Boolean).join(" ");
       const blackFridayLine = data.blackFriday && product.blackFridayEligible
         ? `\n✔️블프 적용 단가: ${formatPriceValue(productUnitPrice(product, data))}`
+        : "";
+      const serviceFeeLine = productServiceFee(product, data) > 0
+        ? `\n✔️거실 단독 출장시공비: ${formatWon(LIVING_ROOM_ONLY_FEE)}`
         : "";
       return `•${product.basis}
 ${product.title}
 ✔️${space || "시공 공간 확인 필요"}
 ✔️매트사이즈: ${product.size}${blackFridayLine}
-✔️예상장수: ${formatQty(qty)}
+✔️예상장수: ${formatQty(qty)}${serviceFeeLine}
 ✔️총금액: ${formatPriceValue(total)}`;
     }
 
@@ -2400,7 +2413,7 @@ ${product.title}
       const blackFridayGuide = data.blackFriday
         ? "📌블랙프라이데이: 1200·1300 TPU+PU 장당 10,000원 할인\n"
         : "";
-      const benefitGuide = `${blackFridayGuide}📌시공비, 출장비 X
+      const benefitGuide = `${blackFridayGuide}📌기본 시공비·출장비 포함 (거실만 시공 시 출장시공비 10만원 추가)
 📌공동구매특가 3집 이상 1가구당 10만원 할인!
 📌현금가 특가이며
 현금영수증/세금계산서/카드/부가세 5% 별도`;
